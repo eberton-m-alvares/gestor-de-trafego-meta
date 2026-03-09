@@ -464,10 +464,10 @@ TOOLS = [
 ]
 
 
-def execute_tool(name: str, inputs: dict) -> str:
+def execute_tool(name: str, inputs: dict, account_id: str = None) -> str:
     try:
         if name == "list_campaigns":
-            return str(meta_api.list_campaigns())
+            return str(meta_api.list_campaigns(account_id=account_id))
         elif name == "get_campaign_insights":
             return str(meta_api.get_campaign_insights(
                 inputs["campaign_id"],
@@ -477,6 +477,7 @@ def execute_tool(name: str, inputs: dict) -> str:
             return str(meta_api.get_account_insights(
                 inputs.get("date_preset", "last_7d"),
                 inputs.get("breakdown"),
+                account_id=account_id,
             ))
         elif name == "update_campaign_status":
             return str(meta_api.update_campaign_status(inputs["campaign_id"], inputs["status"]))
@@ -487,7 +488,7 @@ def execute_tool(name: str, inputs: dict) -> str:
                 inputs.get("lifetime_budget"),
             ))
         elif name == "list_adsets":
-            return str(meta_api.list_adsets(inputs.get("campaign_id")))
+            return str(meta_api.list_adsets(inputs.get("campaign_id"), account_id=account_id))
         elif name == "get_adset_insights":
             return str(meta_api.get_adset_insights(
                 inputs["adset_id"],
@@ -496,7 +497,7 @@ def execute_tool(name: str, inputs: dict) -> str:
         elif name == "update_adset_status":
             return str(meta_api.update_adset_status(inputs["adset_id"], inputs["status"]))
         elif name == "list_ads":
-            return str(meta_api.list_ads(inputs.get("adset_id")))
+            return str(meta_api.list_ads(inputs.get("adset_id"), account_id=account_id))
         elif name == "get_ad_insights":
             return str(meta_api.get_ad_insights(
                 inputs["ad_id"],
@@ -512,6 +513,7 @@ def execute_tool(name: str, inputs: dict) -> str:
                 daily_budget=inputs.get("daily_budget"),
                 lifetime_budget=inputs.get("lifetime_budget"),
                 bid_strategy=inputs.get("bid_strategy"),
+                account_id=account_id,
             ))
         elif name == "create_adset":
             return str(meta_api.create_adset(
@@ -527,21 +529,24 @@ def execute_tool(name: str, inputs: dict) -> str:
                 start_time=inputs.get("start_time"),
                 end_time=inputs.get("end_time"),
                 status=inputs.get("status", "PAUSED"),
+                account_id=account_id,
             ))
         elif name == "get_facebook_pages":
             return str(meta_api.get_facebook_pages())
         elif name == "list_ad_images":
-            return str(meta_api.list_ad_images())
+            return str(meta_api.list_ad_images(account_id=account_id))
         elif name == "generate_and_upload_image":
             return str(meta_api.generate_and_upload_image(
                 prompt=inputs["prompt"],
                 name=inputs.get("name"),
                 size=inputs.get("size", "1024x1024"),
+                account_id=account_id,
             ))
         elif name == "upload_image_from_url":
             return str(meta_api.upload_image_from_url(
                 image_url=inputs["image_url"],
                 name=inputs.get("name"),
+                account_id=account_id,
             ))
         elif name == "create_ad_creative":
             return str(meta_api.create_ad_creative(
@@ -553,6 +558,7 @@ def execute_tool(name: str, inputs: dict) -> str:
                 headline=inputs.get("headline"),
                 description=inputs.get("description"),
                 call_to_action_type=inputs.get("call_to_action_type"),
+                account_id=account_id,
             ))
         elif name == "create_ad":
             return str(meta_api.create_ad(
@@ -560,6 +566,7 @@ def execute_tool(name: str, inputs: dict) -> str:
                 adset_id=inputs["adset_id"],
                 creative_id=inputs["creative_id"],
                 status=inputs.get("status", "PAUSED"),
+                account_id=account_id,
             ))
         else:
             return f"Ferramenta desconhecida: {name}"

@@ -1,3 +1,8 @@
+export interface Account {
+  id: string
+  name: string
+}
+
 export interface Action {
   tool: string
   params: Record<string, unknown>
@@ -27,7 +32,22 @@ export interface MetricAction {
   value: string
 }
 
+export interface AdCreative {
+  id?: string
+  image_url?: string
+  thumbnail_url?: string
+  body?: string
+  title?: string
+  description?: string
+  call_to_action_type?: string
+  effective_object_story_spec?: Record<string, unknown>
+}
+
 export interface InsightRow {
+  // IDs (for linking creatives)
+  ad_id?: string
+  campaign_id?: string
+  adset_id?: string
   campaign_name?: string
   adset_name?: string
   ad_name?: string

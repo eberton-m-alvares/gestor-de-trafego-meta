@@ -4,11 +4,33 @@ from dotenv import load_dotenv
 load_dotenv()
 
 META_ACCESS_TOKEN = os.getenv("META_ACCESS_TOKEN")
-AD_ACCOUNT_ID = os.getenv("AD_ACCOUNT_ID")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 
 API_VERSION = "v21.0"
 BASE_URL = f"https://graph.facebook.com/{API_VERSION}"
+
+
+def _parse_accounts() -> list[dict]:
+    """Parse AD_ACCOUNT_IDS=act_xxx:Nome,act_yyy:Nome or fallback to AD_ACCOUNT_ID."""
+    raw = os.getenv("AD_ACCOUNT_IDS", "").strip()
+    if raw:
+        accounts = []
+        for entry in raw.split(","):
+            entry = entry.strip()
+            if ":" in entry:
+                acc_id, name = entry.split(":", 1)
+                accounts.append({"id": acc_id.strip(), "name": name.strip()})
+            else:
+                accounts.append({"id": entry, "name": entry})
+        return accounts
+    single = os.getenv("AD_ACCOUNT_ID", "").strip()
+    if single:
+        return [{"id": single, "name": single}]
+    return []
+
+
+ACCOUNTS = _parse_accounts()
+AD_ACCOUNT_ID = ACCOUNTS[0]["id"] if ACCOUNTS else None
 
 SYSTEM_PROMPT = """Você é um agente especialista em gestão de tráfego pago na Meta (Facebook e Instagram Ads).
 Você tem acesso direto à Meta Marketing API e age como um gestor de mídia sênior, tomando decisões informadas,
@@ -44,7 +66,7 @@ elementos da marca, formato (ex: "square product ad, clean white background, bol
 
 if not META_ACCESS_TOKEN:
     raise ValueError("META_ACCESS_TOKEN não definido no .env")
-if not AD_ACCOUNT_ID:
-    raise ValueError("AD_ACCOUNT_ID não definido no .env")
+if not ACCOUNTS:
+    raise ValueError("AD_ACCOUNT_IDS ou AD_ACCOUNT_ID não definido no .env")
 if not ANTHROPIC_API_KEY:
     raise ValueError("ANTHROPIC_API_KEY não definido no .env")

@@ -17,9 +17,10 @@ def _post(endpoint: str, data: dict) -> dict:
     return response.json()
 
 
-def list_campaigns() -> dict:
+def list_campaigns(account_id: str = None) -> dict:
+    aid = account_id or AD_ACCOUNT_ID
     return _get(
-        f"{AD_ACCOUNT_ID}/campaigns",
+        f"{aid}/campaigns",
         {
             "fields": "id,name,status,objective,daily_budget,lifetime_budget,start_time,stop_time",
             "limit": 100,
@@ -37,7 +38,8 @@ def get_campaign_insights(campaign_id: str, date_preset: str = "last_7d") -> dic
     )
 
 
-def get_account_insights(date_preset: str = "last_7d", breakdown: str = None) -> dict:
+def get_account_insights(date_preset: str = "last_7d", breakdown: str = None, account_id: str = None) -> dict:
+    aid = account_id or AD_ACCOUNT_ID
     params = {
         "fields": "campaign_name,impressions,clicks,ctr,cpm,cpc,spend,actions,cost_per_action_type,purchase_roas",
         "date_preset": date_preset,
@@ -45,7 +47,7 @@ def get_account_insights(date_preset: str = "last_7d", breakdown: str = None) ->
     }
     if breakdown:
         params["breakdowns"] = breakdown
-    return _get(f"{AD_ACCOUNT_ID}/insights", params)
+    return _get(f"{aid}/insights", params)
 
 
 def update_campaign_status(campaign_id: str, status: str) -> dict:
@@ -61,11 +63,11 @@ def update_campaign_budget(campaign_id: str, daily_budget: int = None, lifetime_
     return _post(campaign_id, data)
 
 
-def list_adsets(campaign_id: str = None) -> dict:
+def list_adsets(campaign_id: str = None, account_id: str = None) -> dict:
     if campaign_id:
         endpoint = f"{campaign_id}/adsets"
     else:
-        endpoint = f"{AD_ACCOUNT_ID}/adsets"
+        endpoint = f"{account_id or AD_ACCOUNT_ID}/adsets"
     return _get(
         endpoint,
         {
@@ -89,11 +91,11 @@ def update_adset_status(adset_id: str, status: str) -> dict:
     return _post(adset_id, {"status": status})
 
 
-def list_ads(adset_id: str = None) -> dict:
+def list_ads(adset_id: str = None, account_id: str = None) -> dict:
     if adset_id:
         endpoint = f"{adset_id}/ads"
     else:
-        endpoint = f"{AD_ACCOUNT_ID}/ads"
+        endpoint = f"{account_id or AD_ACCOUNT_ID}/ads"
     return _get(
         endpoint,
         {
@@ -125,7 +127,9 @@ def create_campaign(
     lifetime_budget: int = None,
     bid_strategy: str = None,
     special_ad_categories: list = None,
+    account_id: str = None,
 ) -> dict:
+    aid = account_id or AD_ACCOUNT_ID
     data = {
         "name": name,
         "objective": objective,
@@ -138,39 +142,41 @@ def create_campaign(
         data["lifetime_budget"] = str(lifetime_budget)
     if bid_strategy is not None:
         data["bid_strategy"] = bid_strategy
-    return _post(f"{AD_ACCOUNT_ID}/campaigns", data)
+    return _post(f"{aid}/campaigns", data)
 
 
 def get_facebook_pages() -> dict:
     return _get("me/accounts", {"fields": "id,name,category"})
 
 
-def list_ad_images() -> dict:
+def list_ad_images(account_id: str = None) -> dict:
+    aid = account_id or AD_ACCOUNT_ID
     return _get(
-        f"{AD_ACCOUNT_ID}/adimages",
+        f"{aid}/adimages",
         {"fields": "hash,name,width,height,url,status,created_time", "limit": 50},
     )
 
 
-def _upload_image_bytes(image_b64: str, name: str = None) -> dict:
+def _upload_image_bytes(image_b64: str, name: str = None, account_id: str = None) -> dict:
+    aid = account_id or AD_ACCOUNT_ID
     data = {
         "bytes": image_b64,
         "access_token": META_ACCESS_TOKEN,
     }
     if name:
         data["name"] = name
-    response = requests.post(f"{BASE_URL}/{AD_ACCOUNT_ID}/adimages", data=data)
+    response = requests.post(f"{BASE_URL}/{aid}/adimages", data=data)
     return response.json()
 
 
-def upload_image_from_url(image_url: str, name: str = None) -> dict:
+def upload_image_from_url(image_url: str, name: str = None, account_id: str = None) -> dict:
     resp = requests.get(image_url, timeout=30)
     resp.raise_for_status()
     image_b64 = base64.b64encode(resp.content).decode()
-    return _upload_image_bytes(image_b64, name=name)
+    return _upload_image_bytes(image_b64, name=name, account_id=account_id)
 
 
-def generate_and_upload_image(prompt: str, name: str = None, size: str = "1024x1024") -> dict:
+def generate_and_upload_image(prompt: str, name: str = None, size: str = "1024x1024", account_id: str = None) -> dict:
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return {"error": "OPENAI_API_KEY não configurada no .env"}
@@ -191,7 +197,7 @@ def generate_and_upload_image(prompt: str, name: str = None, size: str = "1024x1
     image_b64 = gen_response.data[0].b64_json
     revised_prompt = gen_response.data[0].revised_prompt
 
-    upload_result = _upload_image_bytes(image_b64, name=name or "AI Generated Image")
+    upload_result = _upload_image_bytes(image_b64, name=name or "AI Generated Image", account_id=account_id)
     return {
         "revised_prompt": revised_prompt,
         "upload_result": upload_result,
@@ -207,6 +213,7 @@ def create_ad_creative(
     headline: str = None,
     description: str = None,
     call_to_action_type: str = None,
+    account_id: str = None,
 ) -> dict:
     link_data: dict = {
         "image_hash": image_hash,
@@ -228,7 +235,7 @@ def create_ad_creative(
         "name": name,
         "object_story_spec": json.dumps(object_story_spec),
     }
-    return _post(f"{AD_ACCOUNT_ID}/adcreatives", data)
+    return _post(f"{account_id or AD_ACCOUNT_ID}/adcreatives", data)
 
 
 def create_ad(
@@ -236,6 +243,7 @@ def create_ad(
     adset_id: str,
     creative_id: str,
     status: str = "PAUSED",
+    account_id: str = None,
 ) -> dict:
     data = {
         "name": name,
@@ -243,10 +251,11 @@ def create_ad(
         "creative": json.dumps({"creative_id": creative_id}),
         "status": status,
     }
-    return _post(f"{AD_ACCOUNT_ID}/ads", data)
+    return _post(f"{account_id or AD_ACCOUNT_ID}/ads", data)
 
 
 FULL_INSIGHTS_FIELDS = ",".join([
+    "ad_id", "campaign_id", "adset_id",
     "campaign_name", "adset_name", "ad_name",
     "impressions", "reach", "frequency",
     "clicks", "unique_clicks", "ctr", "unique_ctr",
@@ -264,7 +273,8 @@ FULL_INSIGHTS_FIELDS = ",".join([
 ])
 
 
-def get_metrics(date_preset: str = "last_7d", level: str = "campaign", breakdown: str = None) -> dict:
+def get_metrics(date_preset: str = "last_7d", level: str = "campaign", breakdown: str = None, account_id: str = None) -> dict:
+    aid = account_id or AD_ACCOUNT_ID
     params = {
         "fields": FULL_INSIGHTS_FIELDS,
         "date_preset": date_preset,
@@ -273,7 +283,7 @@ def get_metrics(date_preset: str = "last_7d", level: str = "campaign", breakdown
     }
     if breakdown:
         params["breakdowns"] = breakdown
-    return _get(f"{AD_ACCOUNT_ID}/insights", params)
+    return _get(f"{aid}/insights", params)
 
 
 def create_adset(
@@ -289,6 +299,7 @@ def create_adset(
     start_time: str = None,
     end_time: str = None,
     status: str = "PAUSED",
+    account_id: str = None,
 ) -> dict:
     data = {
         "name": name,
@@ -310,4 +321,12 @@ def create_adset(
         data["start_time"] = start_time
     if end_time is not None:
         data["end_time"] = end_time
-    return _post(f"{AD_ACCOUNT_ID}/adsets", data)
+    return _post(f"{account_id or AD_ACCOUNT_ID}/adsets", data)
+
+
+def get_ads_with_creatives(account_id: str = None) -> dict:
+    aid = account_id or AD_ACCOUNT_ID
+    return _get(f"{aid}/ads", {
+        "fields": "id,name,status,creative{id,image_url,thumbnail_url,body,title,description,call_to_action_type,effective_object_story_spec}",
+        "limit": 500,
+    })

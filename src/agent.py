@@ -4,9 +4,10 @@ from .tools import TOOLS, WRITE_TOOLS, execute_tool
 
 
 class MetaAdsAgent:
-    def __init__(self):
+    def __init__(self, account_id: str = None):
         self.client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
         self.messages = []
+        self.account_id = account_id
 
     def chat(self, user_message: str) -> None:
         self.messages.append({"role": "user", "content": user_message})
@@ -14,13 +15,14 @@ class MetaAdsAgent:
         while True:
             print("\nAgente: ", end="", flush=True)
 
-            with self.client.messages.stream(
+            with self.client.beta.messages.stream(
                 model="claude-opus-4-6",
-                max_tokens=4096,
+                max_tokens=16000,
                 system=SYSTEM_PROMPT,
                 tools=TOOLS,
                 messages=self.messages,
-                thinking={"type": "adaptive"},
+                thinking={"type": "enabled", "budget_tokens": 10000},
+                betas=["interleaved-thinking-2025-05-14"],
             ) as stream:
                 for text in stream.text_stream:
                     print(text, end="", flush=True)
@@ -66,13 +68,14 @@ class MetaAdsAgent:
         actions = []
 
         while True:
-            response = self.client.messages.create(
+            response = self.client.beta.messages.create(
                 model="claude-opus-4-6",
-                max_tokens=4096,
+                max_tokens=16000,
                 system=SYSTEM_PROMPT,
                 tools=TOOLS,
                 messages=self.messages,
-                thinking={"type": "adaptive"},
+                thinking={"type": "enabled", "budget_tokens": 10000},
+                betas=["interleaved-thinking-2025-05-14"],
             )
             self.messages.append({"role": "assistant", "content": response.content})
 
@@ -87,7 +90,7 @@ class MetaAdsAgent:
                 tool_results = []
 
                 for tool in tool_use_blocks:
-                    result = execute_tool(tool.name, tool.input)
+                    result = execute_tool(tool.name, tool.input, account_id=self.account_id)
                     actions.append({
                         "tool": tool.name,
                         "params": tool.input,

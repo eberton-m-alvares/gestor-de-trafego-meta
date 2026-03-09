@@ -1,8 +1,8 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import Chat from './components/Chat'
 import CreativeStudio from './components/CreativeStudio'
 import Metrics from './components/Metrics'
-import { Message, GeneratedImage } from './types'
+import { Message, GeneratedImage, Account } from './types'
 
 type View = 'chat' | 'metrics'
 
@@ -30,6 +30,8 @@ const NAV = [
 
 export default function App() {
   const [view, setView] = useState<View>('chat')
+  const [accounts, setAccounts] = useState<Account[]>([])
+  const [accountId, setAccountId] = useState<string>('')
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '0',
@@ -40,6 +42,17 @@ export default function App() {
   ])
   const [isLoading, setIsLoading] = useState(false)
   const [images, setImages] = useState<GeneratedImage[]>([])
+
+  useEffect(() => {
+    fetch('/api/accounts')
+      .then(r => r.json())
+      .then(data => {
+        const list: Account[] = data.accounts ?? []
+        setAccounts(list)
+        if (list.length > 0) setAccountId(list[0].id)
+      })
+      .catch(() => {})
+  }, [])
 
   const sendMessage = useCallback(async (text: string) => {
     const userMsg: Message = {
@@ -55,7 +68,7 @@ export default function App() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, account_id: accountId }),
       })
       const data = await res.json()
 
@@ -82,10 +95,10 @@ export default function App() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [accountId])
 
   const resetChat = useCallback(async () => {
-    await fetch('/api/chat/reset', { method: 'POST' })
+    await fetch(`/api/chat/reset?account_id=${accountId}`, { method: 'POST' })
     setMessages([
       {
         id: Date.now().toString(),
@@ -94,7 +107,7 @@ export default function App() {
         timestamp: new Date(),
       },
     ])
-  }, [])
+  }, [accountId])
 
   const addImage = useCallback((img: GeneratedImage) => {
     setImages((prev) => [img, ...prev])
@@ -109,7 +122,7 @@ export default function App() {
             <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-sm">
               N
             </div>
-            <span className="font-semibold text-lg tracking-tight">Nanobot</span>
+            <span className="font-semibold text-lg tracking-tight">Meu Gestor de trafego</span>
             <span className="text-slate-500 text-sm hidden sm:block">Meta Ads Manager</span>
           </div>
 
@@ -132,7 +145,22 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          {/* Account selector */}
+          {accounts.length > 1 && (
+            <select
+              value={accountId}
+              onChange={e => setAccountId(e.target.value)}
+              className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200 outline-none focus:border-indigo-500 cursor-pointer"
+            >
+              {accounts.map(a => (
+                <option key={a.id} value={a.id}>{a.name}</option>
+              ))}
+            </select>
+          )}
+          {accounts.length === 1 && (
+            <span className="text-slate-500 text-xs hidden sm:block">{accounts[0].name}</span>
+          )}
           <div className="w-2 h-2 rounded-full bg-emerald-400" />
           <span className="text-slate-400 text-sm">online</span>
         </div>
@@ -151,7 +179,7 @@ export default function App() {
             <CreativeStudio images={images} onImageAdded={addImage} />
           </>
         ) : (
-          <Metrics />
+          <Metrics accountId={accountId} />
         )}
       </div>
     </div>
