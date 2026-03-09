@@ -10,21 +10,21 @@ Este projeto oferece uma solução completa para agências e gestores de mídia,
 
 - **Agente Inteligente com Adaptive Thinking:** Utiliza o modelo Claude da Anthropic para interpretar comandos complexos e tomar decisões informadas.
 - **Integração Nativa com Meta API v21.0:** Acesso direto para listar, criar e atualizar campanhas, conjuntos de anúncios (Ad Sets) e anúncios.
-- **Geração de Imagens com IA:** Integração com OpenAI para criar imagens publicitárias de alta qualidade a partir de descrições textuais.
-- **Gestão de Performance:** Relatórios de métricas em tempo real (Impressões, Cliques, CTR, ROAS, Gasto, etc.).
+- **Geração de Imagens com IA:** Integração com OpenAI (DALL-E 3) para criar imagens publicitárias de alta qualidade a partir de descrições textuais diretamente no Estúdio Criativo.
+- **Gestão de Performance:** Relatórios de métricas detalhadas em tempo real (Impressões, Cliques, CTR, ROAS, Gasto, etc.).
 - **Segurança em Primeiro Lugar:** Ações críticas (como alteração de orçamento ou pausa de campanhas) exigem confirmação explícita do usuário.
 - **Interface Dual:**
   - **CLI:** Terminal interativo para execução rápida de comandos.
-  - **Web Dashboard:** Interface modular e intuitiva com Chat, Estúdio Criativo e Painel de Métricas Avançado.
+  - **Web Dashboard:** Interface moderna e modular com divisões claras entre Chat, Criação e Analytics.
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
 - **Backend:** Python 3.10+, FastAPI, Uvicorn.
-- **Frontend:** React, Vite, Tailwind CSS, Lucide React.
+- **Frontend:** React 18, Vite, Tailwind CSS, Lucide React.
 - **IA/LLM:** Anthropic Claude.
-- **IA Gerativa de Imagem:** OpenAI DALL-E.
+- **IA Gerativa de Imagem:** OpenAI DALL-E 3.
 - **API de Marketing:** Meta Marketing API (v21.0).
 
 ---
@@ -34,6 +34,9 @@ Este projeto oferece uma solução completa para agências e gestores de mídia,
 ```text
 .
 ├── frontend/             # Aplicação web (React + Vite)
+│   └── src/
+│       ├── components/   # Componentes modulares (Chat, CreativeStudio, Metrics)
+│       └── App.tsx       # Orquestração da interface web
 ├── src/                  # Código fonte do backend
 │   ├── agent.py          # Lógica do agente e integração com Anthropic
 │   ├── config.py         # Configurações e variáveis de ambiente
@@ -109,9 +112,9 @@ uvicorn api:app --reload
 npm run dev
 ```
 O dashboard estará disponível em `http://localhost:5173`, oferecendo:
-- **💬 Chat:** Conversa em tempo real com o assistente.
-- **🎨 Estúdio Criativo:** Geração de imagens com IA e gerenciamento de arquivos.
-- **📊 Painel de Métricas:** Visualização detalhada de performance com suporte a filtros e breakdowns.
+- **💬 Chat:** Interface de conversação fluida para comandos e diagnósticos.
+- **🎨 Estúdio Criativo:** Ferramenta dedicada para gerar imagens via IA e gerenciar uploads para a Meta.
+- **📊 Painel de Métricas:** Visualização profunda de performance com breakdowns por idade, gênero, plataforma e dispositivo.
 
 ---
 
@@ -119,38 +122,42 @@ O dashboard estará disponível em `http://localhost:5173`, oferecendo:
 
 | Método | Endpoint | Descrição |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Verifica a saúde do sistema e histórico. |
+| `GET` | `/api/health` | Verifica a saúde do sistema e histórico de mensagens. |
 | `POST` | `/api/chat` | Envia uma mensagem para o agente (modo web). |
-| `POST` | `/api/chat/reset` | Reinicia a conversa do agente. |
-| `POST` | `/api/images/generate` | Gera uma imagem usando IA. |
-| `GET` | `/api/metrics` | Retorna métricas detalhadas da conta Meta. |
-| `POST` | `/api/images/upload` | Faz o upload de uma imagem local para a Meta. |
+| `POST` | `/api/chat/reset` | Reinicia a sessão de conversa do agente. |
+| `POST` | `/api/images/generate` | Gera imagens publicitárias usando DALL-E 3. |
+| `GET` | `/api/metrics` | Retorna métricas completas com suporte a presets de data e breakdowns. |
+| `POST` | `/api/images/upload` | Faz o upload de arquivos de imagem para a biblioteca da Meta. |
 
 ---
 
 ## 🛠️ Ferramentas do Agente (Tools)
 
-O assistente tem acesso a diversas ferramentas para gerenciar sua conta:
+O assistente utiliza internamente as seguintes ferramentas para operar:
 
-- **Leitura:** `list_campaigns`, `get_campaign_insights`, `get_account_insights`, `list_adsets`, `list_ads`, `get_facebook_pages`, `list_ad_images`.
-- **Escrita (Segura):** `update_campaign_status`, `update_campaign_budget`, `update_adset_status`, `update_ad_status`, `create_campaign`, `create_adset`, `create_ad`, `create_ad_creative`.
-- **IA:** `generate_and_upload_image`, `upload_image_from_url`.
+- **Monitoramento:** `list_campaigns`, `get_campaign_insights`, `get_account_insights`, `get_adset_insights`, `get_ad_insights`.
+- **Organização:** `list_adsets`, `list_ads`, `get_facebook_pages`, `list_ad_images`.
+- **Gestão Ativa:** `update_campaign_status`, `update_campaign_budget`, `update_adset_status`, `update_ad_status`.
+- **Criação:** `create_campaign`, `create_adset`, `create_ad_creative`, `create_ad`.
+- **Criativos IA:** `generate_and_upload_image`, `upload_image_from_url`.
 
 ---
 
 ## 🤖 Fluxo de Trabalho do Agente
 
-O assistente segue um pipeline estruturado para garantir a integridade das campanhas, especialmente na criação de anúncios:
-1. **Identificação:** Obtém o `page_id` da página do Facebook.
-2. **Criativo Visual:** Gera ou seleciona imagens (IA ou Biblioteca).
-3. **Composição:** Cria o Criativo de Anúncio (`Ad Creative`) unindo imagem e copy.
-4. **Publicação:** Vincula o criativo a um Conjunto de Anúncios (`Ad Set`) para criar o anúncio final.
+Para garantir segurança e eficácia, o assistente segue um pipeline estruturado:
+1. **Contexto:** Identifica páginas e ativos disponíveis.
+2. **Ativos Visuais:** Processa imagens (geração por IA ou seleção da biblioteca).
+3. **Composição:** Constrói o `Ad Creative` (Layout) com copy e links.
+4. **Publicação:** Estrutura a campanha/adset e vincula o criativo final.
+
+---
 
 ## 🛡️ Segurança e Boas Práticas
 
-- **Confirmação de Ações:** O assistente nunca executará ações de escrita (alterar status, orçamento ou criar objetos) sem antes pedir sua confirmação e mostrar os parâmetros.
-- **Orçamento:** Alterações bruscas de orçamento (>50%) são sinalizadas pelo sistema.
-- **Privacidade:** Certifique-se de manter seu arquivo `.env` seguro e nunca commitar suas chaves de API.
+- **Confirmação de Ações:** O assistente nunca executará ações de escrita (alterar status, orçamento ou criar objetos) sem antes pedir sua confirmação.
+- **Orçamento:** O sistema possui travas inteligentes para alterações drásticas de gastos.
+- **Privacidade:** Certifique-se de manter seu arquivo `.env` seguro e fora do controle de versão.
 
 ---
 
