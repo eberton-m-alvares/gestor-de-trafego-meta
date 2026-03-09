@@ -15,7 +15,7 @@ Este projeto oferece uma solução completa para agências e gestores de mídia,
 - **Segurança em Primeiro Lugar:** Ações críticas (como alteração de orçamento ou pausa de campanhas) exigem confirmação explícita do usuário.
 - **Interface Dual:**
   - **CLI:** Terminal interativo para execução rápida de comandos.
-  - **Web Dashboard:** Interface moderna construída com React e Tailwind CSS.
+  - **Web Dashboard:** Interface modular e intuitiva com Chat, Estúdio Criativo e Painel de Métricas Avançado.
 
 ---
 
@@ -108,7 +108,10 @@ uvicorn api:app --reload
 # Na pasta /frontend
 npm run dev
 ```
-O dashboard estará disponível em `http://localhost:5173`.
+O dashboard estará disponível em `http://localhost:5173`, oferecendo:
+- **💬 Chat:** Conversa em tempo real com o assistente.
+- **🎨 Estúdio Criativo:** Geração de imagens com IA e gerenciamento de arquivos.
+- **📊 Painel de Métricas:** Visualização detalhada de performance com suporte a filtros e breakdowns.
 
 ---
 
@@ -134,6 +137,14 @@ O assistente tem acesso a diversas ferramentas para gerenciar sua conta:
 - **IA:** `generate_and_upload_image`, `upload_image_from_url`.
 
 ---
+
+## 🤖 Fluxo de Trabalho do Agente
+
+O assistente segue um pipeline estruturado para garantir a integridade das campanhas, especialmente na criação de anúncios:
+1. **Identificação:** Obtém o `page_id` da página do Facebook.
+2. **Criativo Visual:** Gera ou seleciona imagens (IA ou Biblioteca).
+3. **Composição:** Cria o Criativo de Anúncio (`Ad Creative`) unindo imagem e copy.
+4. **Publicação:** Vincula o criativo a um Conjunto de Anúncios (`Ad Set`) para criar o anúncio final.
 
 ## 🛡️ Segurança e Boas Práticas
 
