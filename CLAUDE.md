@@ -4,19 +4,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Nanobot** is a Meta Ads Manager agent for a digital marketing agency. It uses the Claude API (claude-opus-4-6 with adaptive thinking) to interpret natural language commands and execute them against the Meta Marketing API v21.0.
+**Seu Gestor de Tráfego Pessoal** is an advanced Meta Ads Manager agent. It uses the Claude API (`claude-opus-4-6` with adaptive thinking enabled) to interpret natural language commands and execute them against the Meta Marketing API v21.0.
 
 ## Commands
 
 ```bash
 # Install dependencies
 pip install -r requirements.txt
+cd frontend && npm install
 
 # Copy and configure environment variables
 cp .env.example .env
 
-# Run the agent
+# Run the agent (CLI)
 python main.py
+
+# Run the full application (Web + Backend)
+python start.py
 ```
 
 ## Environment Variables (`.env`)
@@ -25,41 +29,39 @@ python main.py
 META_ACCESS_TOKEN=   # Meta long-lived token
 AD_ACCOUNT_ID=       # Format: act_123456789
 ANTHROPIC_API_KEY=   # Anthropic API key
+OPENAI_API_KEY=      # OpenAI API key (for DALL-E 3)
 ```
 
 ## Architecture
 
 ```
+api.py               # FastAPI server — entry point for web interface
 main.py              # CLI entry point — chat loop with reset/exit commands
+start.py             # Process manager for running both API and Frontend
 src/
-  config.py          # Loads .env vars, defines SYSTEM_PROMPT, validates env
-  meta_api.py        # Raw HTTP wrappers for Meta Marketing API (requests lib)
-  tools.py           # Claude tool schemas (TOOLS list) + execute_tool dispatcher
-                     # Also defines WRITE_TOOLS — the set of tools requiring confirmation
-  agent.py           # MetaAdsAgent class — streaming agentic loop with tool use
+  config.py          # Loads .env vars, defines SYSTEM_PROMPT, handles account parsing
+  meta_api.py        # HTTP wrappers for Meta Marketing API (v21.0)
+  tools.py           # Tool schemas + dispatcher logic
+  agent.py           # MetaAdsAgent class — core agentic loop with tool use
+frontend/            # React + Vite application (Dashboard)
 ```
 
 ### Data Flow
 
-1. User types a command in `main.py`
-2. `MetaAdsAgent.chat()` appends it to message history and calls Claude (streaming)
-3. Claude's response streams to stdout via `stream.text_stream`
-4. If `stop_reason == "tool_use"`, each tool call is intercepted:
-   - Write tools (status/budget changes) prompt for user confirmation before executing
-   - `execute_tool()` dispatches to the correct `meta_api.*` function
-5. Tool results are appended and Claude is called again until `stop_reason == "end_turn"`
+1. User interacts via CLI (`main.py`) or Web (`api.py`).
+2. `MetaAdsAgent` manages state and calls Claude Opus 4.6 with `thinking` enabled.
+3. Critical actions (status/budget changes) are identified in `WRITE_TOOLS` and require explicit confirmation in CLI mode.
+4. Meta API results are returned to Claude to continue the cycle or finish the response.
 
-### Meta API
+### Meta API Guidelines
 
-- All calls go through `_get()` / `_post()` in `meta_api.py` — token is injected there, never elsewhere
-- Budgets are in **centavos** (R$50 = 5000)
-- `date_preset` options: `today`, `yesterday`, `last_3d`, `last_7d`, `last_14d`, `last_28d`, `last_30d`, `last_90d`, `this_month`, `last_month`
+- All calls use the access token from `config.py` via `_get()`/`_post()` in `meta_api.py`.
+- Budgets are handled in **centavos** (R$ 50,00 = 5000).
+- Key metrics: Spend, Impressions, CTR, CPC, CPM, Actions (Purchase, Leads).
 
 ### Adding New Tools
 
-1. Add the function to `meta_api.py`
-2. Add the tool schema to `TOOLS` list in `tools.py`
-3. Add the dispatch case to `execute_tool()` in `tools.py`
-4. If it's a write operation, add the name to `WRITE_TOOLS` in `tools.py`
-
-
+1. Implement the API function in `src/meta_api.py`.
+2. Define the JSON schema in `TOOLS` within `src/tools.py`.
+3. Add the mapping in `execute_tool()` dispatcher.
+4. If it's a write/modifying operation, add its name to `WRITE_TOOLS`.

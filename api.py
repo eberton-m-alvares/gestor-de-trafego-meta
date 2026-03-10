@@ -11,7 +11,7 @@ from src.agent import MetaAdsAgent
 from src import meta_api
 from src.config import ACCOUNTS, ANTHROPIC_API_KEY
 
-app = FastAPI(title="Nanobot API")
+app = FastAPI(title="Seu Gestor de Tráfego Pessoal API")
 
 app.add_middleware(
     CORSMiddleware,

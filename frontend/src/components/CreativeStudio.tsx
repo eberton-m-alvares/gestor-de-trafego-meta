@@ -118,7 +118,7 @@ export default function CreativeStudio({ images, onImageAdded }: Props) {
   const downloadImage = (img: GeneratedImage) => {
     const a = document.createElement('a')
     a.href = img.dataUrl
-    a.download = `nanobot-criativo-${img.id}.png`
+    a.download = `gestor-criativo-${img.id}.png`
     a.click()
   }
 
