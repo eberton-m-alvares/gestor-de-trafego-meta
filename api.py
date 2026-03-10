@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from src.agent import MetaAdsAgent
 from src import meta_api
 
-app = FastAPI(title="Nanobot API")
+app = FastAPI(title="Seu Gestor de Tráfego Pessoal API")
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,87 +1,84 @@
 # Seu Gestor de Tráfego Pessoal - Assistente de Gestão de Anúncios Meta
 
-O **Seu Gestor de Tráfego Pessoal** é um assistente inteligente projetado para automatizar e otimizar a gestão de tráfego pago nas plataformas da Meta (Facebook e Instagram). Combinando o poder do modelo Claude da Anthropic com a robustez da Meta Marketing API, este assistente permite gerenciar campanhas complexas através de comandos simples em linguagem natural.
+O **Seu Gestor de Tráfego Pessoal** é um assistente de inteligência artificial de última geração, projetado para transformar a complexidade da Meta Marketing API em uma experiência de gestão fluida e intuitiva. Utilizando o modelo **Claude (claude-opus-4-6)** com capacidades de **Adaptive Thinking**, o assistente não apenas executa comandos, mas analisa o contexto das campanhas para oferecer insights e recomendações estratégicas.
 
-Este projeto oferece uma solução completa para agências e gestores de mídia, proporcionando uma interface dual (CLI e Web) para monitoramento em tempo real, criação de criativos assistida por IA e execução segura de ações de gestão.
+Este projeto é uma solução *full-stack* que oferece controle total sobre anúncios no Facebook e Instagram, permitindo desde a geração de criativos via IA até a análise profunda de métricas de performance.
 
 ---
 
 ## 🚀 Funcionalidades Principais
 
-- **Agente Inteligente com Adaptive Thinking:** Utiliza o modelo Claude da Anthropic para interpretar comandos complexos e tomar decisões informadas.
-- **Integração Nativa com Meta API v21.0:** Acesso direto para listar, criar e atualizar campanhas, conjuntos de anúncios (Ad Sets) e anúncios.
-- **Geração de Imagens com IA:** Integração com OpenAI (DALL-E 3) para criar imagens publicitárias de alta qualidade a partir de descrições textuais diretamente no Estúdio Criativo.
-- **Gestão de Performance:** Relatórios de métricas detalhadas em tempo real (Impressões, Cliques, CTR, ROAS, Gasto, etc.).
-- **Segurança em Primeiro Lugar:** Ações críticas (como alteração de orçamento ou pausa de campanhas) exigem confirmação explícita do usuário.
-- **Interface Dual:**
-  - **CLI:** Terminal interativo para execução rápida de comandos.
-  - **Web Dashboard:** Interface moderna e modular com divisões claras entre Chat, Criação e Analytics.
+- **🧠 Agente com Adaptive Thinking:** O assistente utiliza uma cadeia de raciocínio avançada para decompor solicitações complexas ("Melhore meu ROAS na campanha X") em sub-tarefas acionáveis.
+- **🔗 Integração Profunda com Meta API (v21.0):** Suporte completo para operações CRUD (Create, Read, Update, Delete) em Campanhas, Ad Sets e Ads.
+- **🎨 Estúdio Criativo com IA:** Integração nativa com **OpenAI DALL-E 3** para gerar imagens publicitárias otimizadas. O agente traduz conceitos de marketing em prompts visuais detalhados.
+- **📊 Analytics de Performance:** Dashboard de métricas em tempo real com suporte a múltiplos períodos e detalhamento por:
+  - Idade e Gênero
+  - Plataforma (Facebook vs. Instagram)
+  - Dispositivo (Mobile vs. Desktop)
+  - Região Geográfica
+- **🛡️ Protocolo de Segurança (Human-in-the-loop):** Todas as ações que envolvem gastos ou alterações estruturais exigem uma confirmação explícita do usuário, garantindo segurança operacional.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🛠️ Stack Tecnológica
 
-- **Backend:** Python 3.10+, FastAPI, Uvicorn.
-- **Frontend:** React 18, Vite, Tailwind CSS, Lucide React.
-- **IA/LLM:** Anthropic Claude.
-- **IA Gerativa de Imagem:** OpenAI DALL-E 3.
-- **API de Marketing:** Meta Marketing API (v21.0).
+- **Core:** Python 3.10+
+- **IA/Brain:** Anthropic Claude API (Adaptive Thinking enabled)
+- **Backend API:** FastAPI com Uvicorn (Assíncrono)
+- **Frontend:** React 18, Vite, Tailwind CSS, Lucide Icons
+- **Image Gen:** OpenAI DALL-E 3
+- **Data Fetching:** Meta Marketing API via Requests/HTTP
 
 ---
 
-## 📁 Estrutura do Projeto
+## 📁 Arquitetura do Sistema
 
 ```text
 .
-├── frontend/             # Aplicação web (React + Vite)
-│   └── src/
-│       ├── components/   # Componentes modulares (Chat, CreativeStudio, Metrics)
-│       └── App.tsx       # Orquestração da interface web
-├── src/                  # Código fonte do backend
-│   ├── agent.py          # Lógica do agente e integração com Anthropic
-│   ├── config.py         # Configurações e variáveis de ambiente
-│   ├── meta_api.py       # Wrappers para a Meta Marketing API
-│   └── tools.py          # Definição das ferramentas (tools) do agente
-├── api.py                # Endpoints da API FastAPI
-├── main.py               # Ponto de entrada da interface CLI
-└── requirements.txt      # Dependências Python
+├── frontend/             # Interface React (Dashboard Moderno)
+│   ├── src/
+│   │   ├── components/   # Módulos: Chat, CreativeStudio, Metrics
+│   │   └── types.ts      # Definições de tipos TypeScript para a Meta API
+│   └── vite.config.ts    # Configuração de Proxy para o Backend
+├── src/                  # Lógica Central (Python)
+│   ├── agent.py          # Orquestrador do Agente (Streaming & Tool Use)
+│   ├── config.py         # Prompt do Sistema e Validação de Ambiente
+│   ├── meta_api.py       # Cliente HTTP para Marketing API
+│   └── tools.py          # Definições de Ferramentas (JSON Schema)
+├── api.py                # Servidor Web (FastAPI)
+├── main.py               # Interface de Linha de Comando (CLI)
+└── .env.example          # Modelo de configuração de chaves
 ```
 
 ---
 
-## ⚙️ Configuração e Instalação
+## ⚙️ Instalação Passo a Passo
 
-### Pré-requisitos
-- Python 3.10 ou superior.
-- Node.js 18 ou superior.
-- Conta de desenvolvedor na Meta com acesso à Marketing API.
-- Chaves de API da Anthropic e OpenAI.
+### 1. Requisitos de API
+Você precisará das seguintes chaves:
+- **Meta:** Um Token de Acesso de Longa Duração e o ID da Conta de Anúncios (ex: `act_123456789`).
+- **Anthropic:** Chave de API para acessar o modelo Claude.
+- **OpenAI:** Chave de API para geração de imagens (opcional, mas recomendado).
 
-### 1. Clonar o Repositório
+### 2. Configuração do Backend
 ```bash
-git clone <url-do-repositorio>
+# Clone o projeto
+git clone <seu-repositorio>
 cd seu-gestor-de-trafego
-```
 
-### 2. Configurar o Backend
-Crie um ambiente virtual e instale as dependências:
-```bash
+# Crie e ative o ambiente virtual
 python -m venv venv
-source venv/bin/activate  # No Windows: venv\Scripts\activate
+source venv/bin/activate  # Windows: venv\Scripts\activate
+
+# Instale as dependências
 pip install -r requirements.txt
+
+# Configure as variáveis de ambiente
+cp .env.example .env
+# Edite o arquivo .env com suas chaves reais
 ```
 
-### 3. Variáveis de Ambiente
-Crie um arquivo `.env` na raiz do projeto com base no `.env.example`:
-```env
-META_ACCESS_TOKEN=seu_token_da_meta
-AD_ACCOUNT_ID=act_seu_id_da_conta
-ANTHROPIC_API_KEY=sua_chave_anthropic
-OPENAI_API_KEY=sua_chave_openai
-```
-
-### 4. Configurar o Frontend
-Navegue até a pasta frontend e instale as dependências:
+### 3. Configuração do Frontend
 ```bash
 cd frontend
 npm install
@@ -89,78 +86,53 @@ npm install
 
 ---
 
-## 🏃 Como Rodar a Aplicação
+## 🏃 Como Iniciar a Aplicação
 
-### Interface CLI (Terminal)
-Para interagir com o assistente diretamente pelo terminal:
+O sistema oferece duas formas de interação:
+
+### Opção A: Interface Web (Recomendado)
+Para usar o Dashboard completo com gráficos e estúdio criativo:
+
+1. **Inicie o Backend (Porta 8000):**
+   ```bash
+   # Na raiz do projeto
+   uvicorn api:app --host 0.0.0.0 --port 8000
+   ```
+   *Nota: O backend DEVE rodar na porta 8000 para que o proxy do frontend funcione.*
+
+2. **Inicie o Frontend:**
+   ```bash
+   # Na pasta /frontend
+   npm run dev
+   ```
+   Acesse: `http://localhost:5173`
+
+### Opção B: Interface CLI (Terminal)
+Para diagnósticos rápidos e comandos via texto:
 ```bash
+# Na raiz do projeto
 python main.py
 ```
 
-### Interface Web (Dashboard)
-Você precisará rodar o backend e o frontend simultaneamente.
+---
 
-**Rodar o Backend API:**
-```bash
-# Na raiz do projeto
-uvicorn api:app --reload
-```
+## 🤖 O "Cérebro" do Agente: Como ele pensa?
 
-**Rodar o Frontend:**
-```bash
-# Na pasta /frontend
-npm run dev
-```
-O dashboard estará disponível em `http://localhost:5173`, oferecendo:
-- **💬 Chat:** Interface de conversação fluida para comandos e diagnósticos.
-- **🎨 Estúdio Criativo:** Ferramenta dedicada para gerar imagens via IA e gerenciar uploads para a Meta.
-- **📊 Painel de Métricas:** Visualização profunda de performance com breakdowns por idade, gênero, plataforma e dispositivo.
+O agente opera sob um **System Prompt** rigoroso que define um pipeline de execução seguro. Por exemplo, ao pedir para criar um anúncio, ele segue automaticamente esta sequência:
+1. **Contextualização:** Busca as páginas do Facebook disponíveis.
+2. **Ativos:** Gera ou localiza a imagem e obtém o `image_hash`.
+3. **Composição:** Cria o `Ad Creative` (o layout do anúncio).
+4. **Publicação:** Vincula o criativo a um Ad Set novo ou existente.
 
 ---
 
-## 🔗 Endpoints da API (Backend)
+## 🛡️ Segurança e Governança
 
-| Método | Endpoint | Descrição |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Verifica a saúde do sistema e histórico de mensagens. |
-| `POST` | `/api/chat` | Envia uma mensagem para o agente (modo web). |
-| `POST` | `/api/chat/reset` | Reinicia a sessão de conversa do agente. |
-| `POST` | `/api/images/generate` | Gera imagens publicitárias usando DALL-E 3. |
-| `GET` | `/api/metrics` | Retorna métricas completas com suporte a presets de data e breakdowns. |
-| `POST` | `/api/images/upload` | Faz o upload de arquivos de imagem para a biblioteca da Meta. |
-
----
-
-## 🛠️ Ferramentas do Agente (Tools)
-
-O assistente utiliza internamente as seguintes ferramentas para operar:
-
-- **Monitoramento:** `list_campaigns`, `get_campaign_insights`, `get_account_insights`, `get_adset_insights`, `get_ad_insights`.
-- **Organização:** `list_adsets`, `list_ads`, `get_facebook_pages`, `list_ad_images`.
-- **Gestão Ativa:** `update_campaign_status`, `update_campaign_budget`, `update_adset_status`, `update_ad_status`.
-- **Criação:** `create_campaign`, `create_adset`, `create_ad_creative`, `create_ad`.
-- **Criativos IA:** `generate_and_upload_image`, `upload_image_from_url`.
-
----
-
-## 🤖 Fluxo de Trabalho do Agente
-
-Para garantir segurança e eficácia, o assistente segue um pipeline estruturado:
-1. **Contexto:** Identifica páginas e ativos disponíveis.
-2. **Ativos Visuais:** Processa imagens (geração por IA ou seleção da biblioteca).
-3. **Composição:** Constrói o `Ad Creative` (Layout) com copy e links.
-4. **Publicação:** Estrutura a campanha/adset e vincula o criativo final.
-
----
-
-## 🛡️ Segurança e Boas Práticas
-
-- **Confirmação de Ações:** O assistente nunca executará ações de escrita (alterar status, orçamento ou criar objetos) sem antes pedir sua confirmação.
-- **Orçamento:** O sistema possui travas inteligentes para alterações drásticas de gastos.
-- **Privacidade:** Certifique-se de manter seu arquivo `.env` seguro e fora do controle de versão.
+- **Confirmação:** Nenhuma campanha é pausada ou tem orçamento alterado sem que você clique em "Confirmar" no chat.
+- **Limites de Orçamento:** O agente está programado para não aumentar orçamentos em mais de 50% de uma única vez sem um aviso de risco.
+- **Logs:** Todas as chamadas de API são registradas internamente para auditoria.
 
 ---
 
 ## 📄 Licença
-
-Este projeto está sob a licença [MIT](LICENSE).
+Distribuído sob a licença MIT. Veja `LICENSE` para mais informações.

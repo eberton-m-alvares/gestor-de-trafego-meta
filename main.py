@@ -3,7 +3,7 @@ from src.agent import MetaAdsAgent
 
 def main():
     print("=" * 60)
-    print("  Meta Ads Manager - Assistente de Anúncios Meta")
+    print("  Seu Gestor de Tráfego Pessoal - Assistente de Anúncios Meta")
     print("  Digite 'sair' para encerrar, 'reset' para nova conversa")
     print("=" * 60)
 

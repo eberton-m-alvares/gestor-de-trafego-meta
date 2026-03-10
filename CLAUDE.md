@@ -1,65 +1,68 @@
-# CLAUDE.md
+# CLAUDE.md - Seu Gestor de Tráfego Pessoal
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+O **Seu Gestor de Tráfego Pessoal** é um agente de gestão de Meta Ads para agências de marketing digital. Ele utiliza a API do Claude (claude-opus-4-6 com adaptive thinking) para interpretar comandos em linguagem natural e executá-los via Meta Marketing API v21.0.
 
-## Project Overview
-
-**Nanobot** is a Meta Ads Manager agent for a digital marketing agency. It uses the Claude API (claude-opus-4-6 with adaptive thinking) to interpret natural language commands and execute them against the Meta Marketing API v21.0.
-
-## Commands
+## Comandos Principais
 
 ```bash
-# Install dependencies
+# Instalar dependências (Backend)
 pip install -r requirements.txt
 
-# Copy and configure environment variables
+# Configurar variáveis de ambiente
 cp .env.example .env
 
-# Run the agent
+# Executar CLI
 python main.py
+
+# Executar Servidor API (FastAPI)
+uvicorn api:app --reload
+
+# Instalar e Rodar Frontend
+cd frontend
+npm install
+npm run dev
 ```
 
-## Environment Variables (`.env`)
+## Variáveis de Ambiente (`.env`)
 
 ```
-META_ACCESS_TOKEN=   # Meta long-lived token
-AD_ACCOUNT_ID=       # Format: act_123456789
-ANTHROPIC_API_KEY=   # Anthropic API key
+META_ACCESS_TOKEN=   # Token de acesso da Meta (Long-lived)
+AD_ACCOUNT_ID=       # ID da conta (Ex: act_123456789)
+ANTHROPIC_API_KEY=   # Chave da API Anthropic
+OPENAI_API_KEY=      # Chave da API OpenAI (para DALL-E 3)
 ```
 
-## Architecture
+## Arquitetura
 
 ```
-main.py              # CLI entry point — chat loop with reset/exit commands
+main.py              # Ponto de entrada CLI
+api.py               # Servidor FastAPI para a Web
 src/
-  config.py          # Loads .env vars, defines SYSTEM_PROMPT, validates env
-  meta_api.py        # Raw HTTP wrappers for Meta Marketing API (requests lib)
-  tools.py           # Claude tool schemas (TOOLS list) + execute_tool dispatcher
-                     # Also defines WRITE_TOOLS — the set of tools requiring confirmation
-  agent.py           # MetaAdsAgent class — streaming agentic loop with tool use
+  config.py          # Configurações, SYSTEM_PROMPT e validação de env
+  meta_api.py        # Wrappers para a Meta Marketing API
+  tools.py           # Definição de ferramentas e dispatcher
+  agent.py           # Classe MetaAdsAgent (Anthropic SDK + Tool Use)
+frontend/            # Dashboard React + Vite + Tailwind
 ```
 
-### Data Flow
+### Fluxo de Dados
 
-1. User types a command in `main.py`
-2. `MetaAdsAgent.chat()` appends it to message history and calls Claude (streaming)
-3. Claude's response streams to stdout via `stream.text_stream`
-4. If `stop_reason == "tool_use"`, each tool call is intercepted:
-   - Write tools (status/budget changes) prompt for user confirmation before executing
-   - `execute_tool()` dispatches to the correct `meta_api.*` function
-5. Tool results are appended and Claude is called again until `stop_reason == "end_turn"`
+1. O usuário envia uma mensagem (CLI ou Web)
+2. `MetaAdsAgent.chat()` gerencia o histórico e chama o Claude (streaming)
+3. Se houver `tool_use`, as ferramentas são interceptadas:
+   - Ferramentas de escrita exigem confirmação explícita
+   - `execute_tool()` despacha para as funções em `meta_api.py`
+4. Resultados retornam para o Claude até a conclusão do turno.
 
-### Meta API
+### Meta API & Gestão
 
-- All calls go through `_get()` / `_post()` in `meta_api.py` — token is injected there, never elsewhere
-- Budgets are in **centavos** (R$50 = 5000)
-- `date_preset` options: `today`, `yesterday`, `last_3d`, `last_7d`, `last_14d`, `last_28d`, `last_30d`, `last_90d`, `this_month`, `last_month`
+- Orçamentos são tratados em **centavos** (Ex: R$ 50,00 = 5000)
+- Suporte a `date_preset`: `today`, `yesterday`, `last_7d`, `last_30d`, etc.
+- Suporte a `breakdowns`: `age`, `gender`, `publisher_platform`, `device_platform`.
 
-### Adding New Tools
+### Adicionando Novas Ferramentas
 
-1. Add the function to `meta_api.py`
-2. Add the tool schema to `TOOLS` list in `tools.py`
-3. Add the dispatch case to `execute_tool()` in `tools.py`
-4. If it's a write operation, add the name to `WRITE_TOOLS` in `tools.py`
-
-
+1. Criar a função em `meta_api.py`.
+2. Adicionar o esquema JSON em `tools.py` (lista `TOOLS`).
+3. Adicionar o caso de execução em `execute_tool()` em `tools.py`.
+4. Se for alteração de dados, incluir em `WRITE_TOOLS`.
