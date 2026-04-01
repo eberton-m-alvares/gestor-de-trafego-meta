@@ -36,7 +36,7 @@ export default function App() {
     {
       id: '0',
       role: 'assistant',
-      text: 'Olá! Sou o Nanobot, seu gerente de anúncios Meta. Como posso ajudar hoje?',
+      text: 'Olá! Sou o seu Gestor de Tráfego Pessoal, assistente de anúncios Meta. Como posso ajudar hoje?',
       timestamp: new Date(),
     },
   ])
@@ -120,9 +120,9 @@ export default function App() {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-sm">
-              N
+              G
             </div>
-            <span className="font-semibold text-lg tracking-tight">Meu Gestor de trafego</span>
+            <span className="font-semibold text-lg tracking-tight">Seu Gestor de Tráfego Pessoal</span>
             <span className="text-slate-500 text-sm hidden sm:block">Meta Ads Manager</span>
           </div>
 

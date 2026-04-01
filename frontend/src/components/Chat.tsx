@@ -76,9 +76,9 @@ export default function Chat({ messages, isLoading, onSend, onReset }: Props) {
               {msg.role === 'assistant' && (
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 rounded bg-indigo-600 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                    N
+                    G
                   </div>
-                  <span className="text-slate-500 text-xs">Nanobot</span>
+                  <span className="text-slate-500 text-xs">Gestor de Tráfego</span>
                 </div>
               )}
 
